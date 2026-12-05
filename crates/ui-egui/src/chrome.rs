@@ -38,7 +38,6 @@ const TOOLBAR: &[&[(Icon, &str, &str, Option<&str>)]] = &[
         (Icon::Blocks, "ui.dialog.blocks", "Blocks", None),
     ],
     &[(Icon::Measure, "dist", "Measure Distance", None), (Icon::List, "list", "List", None), (Icon::Area, "area", "Area", None)],
-    &[(Icon::Help, "ui.dialog.about", "Help", None)],
 ];
 
 /// Height of the macOS integrated title row (#161): the standard 28 pt title-bar band AppKit centres the traffic
@@ -69,8 +68,8 @@ pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
         if title_h > 0.0 {
             // The window's title bar: its free area moves the window and follows the system's double-click setting.
             let title = match app.session.state() {
-                Ok(st) if !app.ui.start_tab => format!("CADCraft      {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
-                _ => format!("CADCraft      {}", crate::tl!("Start")),
+                Ok(st) if !app.ui.start_tab => format!("PipeCAD      {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
+                _ => format!("PipeCAD      {}", crate::tl!("Start")),
             };
             let row = Rect::from_min_size(r.min, vec2(r.width(), title_h));
             ui.scope_builder(egui::UiBuilder::new().max_rect(row), |ui| {

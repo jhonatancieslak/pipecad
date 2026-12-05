@@ -1,0 +1,36 @@
+name: PipeCAD web
+# Compila o site web (WebAssembly) do PipeCAD. Só corre quando é pedido à mão (workflow_dispatch).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust e alvo WebAssembly
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+      - name: Trunk
+        run: cargo install trunk --locked
+      - name: Compilar
+        working-directory: apps/cadcraft-web
+        run: trunk build --release
+      - name: Empacotar
+        run: |
+          set -euo pipefail
+          test -f dist/web/index.html
+          if grep -Eq '(src|href)="/[^/]' dist/web/index.html; then echo "URLs absolutas no index.html" >&2; exit 1; fi
+          mkdir -p out/pipecad-web && cp -R dist/web/. out/pipecad-web/
+          for f in LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md; do cp "$f" out/pipecad-web/; done
+          (cd out && zip -qr9 ../pipecad-web.zip pipecad-web)
+          ls -lh pipecad-web.zip && sha256sum pipecad-web.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipecad-web
+          path: pipecad-web.zip
+          retention-days: 14

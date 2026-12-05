@@ -342,7 +342,7 @@ pub static LANGUAGES: [Language; 25] = [
     Language { code: "nl", name: "Nederlands", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
     // European Portuguese integer plurals (CLDR `pt-PT`): one (1), other.
     // Catalog lives in storytold/craft-i18n (`locales/pt-pt/cadcraft.tsv`); falls back to English until cutover.
-    Language { code: "pt-PT", name: "Português (Portugal)", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    Language { code: "pt-PT", name: "Português (Portugal)", source: include_str!("i18n/pt_pt.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
     // Finnish plurals follow the English rule: one (1), other (partitive singular after the number).
     Language { code: "fi", name: "Suomi", source: include_str!("i18n/fi.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
 ];
