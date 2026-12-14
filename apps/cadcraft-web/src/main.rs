@@ -200,10 +200,16 @@ mod web {
                         if let Some(prefs) = cc.storage.and_then(|s| s.get_string(cadcraft_ui_egui::PREFS_KEY)) {
                             app.load_prefs(&prefs);
                         }
-                        if let Some(layout) = cc.storage.and_then(|s| s.get_string(crate::panel_layout::KEY))
-                            && let Err(error) = crate::panel_layout::restore(&mut app.ui, &layout)
+                        let saved_layout = cc.storage.and_then(|s| s.get_string(crate::panel_layout::KEY));
+                        if let Some(layout) = &saved_layout
+                            && let Err(error) = crate::panel_layout::restore(&mut app.ui, layout)
                         {
                             log::warn!("panel layout was not restored: {error}");
+                        }
+                        // `?paineis=recolhidos`: an embedding page asks for Layers and Properties to start
+                        // collapsed. Only a first visit follows it; a saved layout is the user's choice.
+                        if saved_layout.is_none() && crate::wants_collapsed_palettes(&query()) {
+                            app.ui.show_palettes = false;
                         }
                         // `?cpu`: no render state for the app, so the canvas draws with egui shapes.
                         if !crate::wants_cpu(&query())
@@ -252,6 +258,13 @@ mod web {
 #[cfg(any(target_arch = "wasm32", test))]
 fn wants_cpu(query: &str) -> bool {
     query.trim_start_matches('?').split('&').any(|p| p == "cpu" || p.starts_with("cpu="))
+}
+
+/// True when the URL query has `paineis=recolhidos`: the host page wants the Layers and Properties
+/// palettes collapsed on a first visit (the app's palette button opens them again).
+#[cfg(any(target_arch = "wasm32", test))]
+fn wants_collapsed_palettes(query: &str) -> bool {
+    query.trim_start_matches('?').split('&').any(|p| p == "paineis=recolhidos")
 }
 
 /// The browser tab title: the open drawing's file name, a bullet once it has unsaved changes,
@@ -307,10 +320,20 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{document_title, push_title, title_to_send, wants_cpu};
+    use super::{document_title, push_title, title_to_send, wants_collapsed_palettes, wants_cpu};
 
     /// Guards the `?cpu` URL flag: only a whole `cpu` query parameter (bare or with a value)
     /// selects the CPU canvas, so `?sample` and `?gpucpu` stay on the GPU path.
+    #[test]
+    fn collapsed_palettes_flag_is_detected() {
+        assert!(wants_collapsed_palettes("?host=parent&paineis=recolhidos"));
+        assert!(wants_collapsed_palettes("?paineis=recolhidos"));
+        assert!(!wants_collapsed_palettes(""));
+        assert!(!wants_collapsed_palettes("?host=parent"));
+        assert!(!wants_collapsed_palettes("?paineis=abertos"));
+        assert!(!wants_collapsed_palettes("?xpaineis=recolhidos"));
+    }
+
     #[test]
     fn cpu_flag_is_detected() {
         assert!(wants_cpu("?cpu"));
